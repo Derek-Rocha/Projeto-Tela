@@ -72,14 +72,17 @@ public sealed partial class QuotaMonitor
                 }
             }
 
+            var todayReqs = CountTodayGeminiLogs(Path.Combine(home, ".gemini", "tmp"));
+            var extra = todayReqs > 0 ? $"{todayReqs} reqs hoje (logs.json)" : null;
+
             _gemini = new QuotaProvider(
                 Id: "gemini",
                 Name: "Gemini",
                 Plan: "Gemini CLI",
                 Limits: [],
-                Extra: null,
+                Extra: extra,
                 UpdatedAt: now,
-                Error: "sem dados — aguarde resposta do Gemini CLI oficial",
+                Error: "sem dados — Gemini CLI não exporta cota em disco",
                 Source: "gemini-local");
             return false;
         }
@@ -88,5 +91,30 @@ public sealed partial class QuotaMonitor
             log.LogDebug("gemini quota: {Msg}", ex.Message);
             return false;
         }
+    }
+
+    private static int CountTodayGeminiLogs(string tmpDir)
+    {
+        if (!Directory.Exists(tmpDir)) return 0;
+        var todayUtc = DateTime.UtcNow.ToString("yyyy-MM-dd");
+        var count = 0;
+        foreach (var file in Directory.EnumerateFiles(tmpDir, "logs.json", SearchOption.AllDirectories))
+        {
+            try
+            {
+                using var doc = JsonDocument.Parse(File.ReadAllText(file));
+                if (doc.RootElement.ValueKind != JsonValueKind.Array) continue;
+                foreach (var item in doc.RootElement.EnumerateArray())
+                {
+                    if (item.TryGetProperty("timestamp", out var ts) &&
+                        ts.GetString()?.StartsWith(todayUtc, StringComparison.Ordinal) == true)
+                    {
+                        count++;
+                    }
+                }
+            }
+            catch { /* ignora arquivo malformado */ }
+        }
+        return count;
     }
 }
