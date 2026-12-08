@@ -6,7 +6,6 @@ import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.Looper
-import android.text.InputType
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
@@ -14,11 +13,12 @@ import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
-import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -26,15 +26,14 @@ import kotlin.math.abs
 import kotlin.math.hypot
 
 /**
- * Controla o Modo Tela (segunda tela via Deskreen WebRTC ou cliente HTML5 do Spacedesk)
- * e o botão discreto de borda PAINEL ⇄ TELA, sem alterar o WebView do Modo Painel.
+ * Controla o Modo Tela (segunda tela estendida via Spacedesk Driver oficial já instalado no PC)
+ * com conexão automática em 1 toque pelo botão PAINEL ⇄ TELA, sem alterar o Modo Painel.
  */
 class ModoTelaController(
     private val context: Context,
     private val rootContainer: FrameLayout,
     private val panelWebView: WebView
 ) {
-    private val prefs = context.getSharedPreferences("projeto_tela_modo_tela", Context.MODE_PRIVATE)
     private val telaContainer = FrameLayout(context).apply {
         layoutParams = FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
@@ -45,14 +44,13 @@ class ModoTelaController(
     }
 
     private var telaWebView: WebView? = null
-    private val setupOverlay = buildSetupOverlay()
+    private lateinit var statusText: TextView
+    private val statusOverlay = buildStatusOverlay()
     private val toggleButton = buildToggleButton()
-    private val settingsButton = buildSettingsButton()
     private var inTelaMode = false
 
     init {
-        telaContainer.addView(setupOverlay)
-        telaContainer.addView(settingsButton)
+        telaContainer.addView(statusOverlay)
         rootContainer.addView(telaContainer)
         rootContainer.addView(toggleButton)
     }
@@ -63,13 +61,7 @@ class ModoTelaController(
             panelWebView.visibility = View.GONE
             telaContainer.visibility = View.VISIBLE
             toggleButton.text = "PAINEL ⇄ TELA"
-            val savedUrl = prefs.getString(KEY_TELA_URL, "")?.trim().orEmpty()
-            if (savedUrl.isNotEmpty() && telaWebView == null) {
-                connectToUrl(savedUrl)
-            } else if (telaWebView == null) {
-                setupOverlay.visibility = View.VISIBLE
-                settingsButton.visibility = View.GONE
-            }
+            connectSpacedesk()
         } else {
             telaContainer.visibility = View.GONE
             panelWebView.visibility = View.VISIBLE
@@ -86,10 +78,8 @@ class ModoTelaController(
     }
 
     @SuppressLint("SetJavaScriptEnabled")
-    private fun connectToUrl(url: String) {
-        val normalized = if (url.startsWith("http://") || url.startsWith("https://")) url else "http://$url"
-        prefs.edit().putString(KEY_TELA_URL, normalized).apply()
-
+    private fun connectSpacedesk() {
+        statusOverlay.visibility = View.GONE
         val wv = telaWebView ?: WebView(context).apply {
             layoutParams = FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -101,7 +91,17 @@ class ModoTelaController(
             settings.useWideViewPort = true
             settings.loadWithOverviewMode = true
             settings.cacheMode = WebSettings.LOAD_DEFAULT
-            webViewClient = WebViewClient()
+            webViewClient = object : WebViewClient() {
+                override fun onReceivedError(
+                    view: WebView,
+                    request: WebResourceRequest,
+                    error: WebResourceError
+                ) {
+                    if (request.isForMainFrame) {
+                        showConnectionError("Não foi possível conectar ao Spacedesk Driver no PC (${SPACEDESP_DEFAULT_URL}). Verifique se o spacedesk Driver Console está com Server ON e se o cabo USB/Wi-Fi está ativo.")
+                    }
+                }
+            }
             webChromeClient = WebChromeClient()
             attachTouchToMouseMapper(this)
         }.also {
@@ -109,9 +109,12 @@ class ModoTelaController(
             telaContainer.addView(it, 0)
         }
 
-        setupOverlay.visibility = View.GONE
-        settingsButton.visibility = View.VISIBLE
-        wv.loadUrl(normalized)
+        wv.loadUrl(SPACEDESP_DEFAULT_URL)
+    }
+
+    private fun showConnectionError(message: String) {
+        statusText.text = message
+        statusOverlay.visibility = View.VISIBLE
     }
 
     /**
@@ -278,37 +281,7 @@ class ModoTelaController(
         }
     }
 
-    private fun buildSettingsButton(): Button {
-        val dp = { v: Int -> TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), context.resources.displayMetrics).toInt() }
-        val bg = GradientDrawable().apply {
-            setColor(Color.argb(190, 15, 23, 42))
-            cornerRadius = dp(8).toFloat()
-        }
-        return Button(context).apply {
-            text = "URL"
-            setTextColor(Color.parseColor("#cbd5e1"))
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
-            background = bg
-            setPadding(dp(10), dp(6), dp(10), dp(6))
-            minHeight = 0
-            minimumHeight = 0
-            visibility = View.GONE
-            layoutParams = FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                Gravity.TOP or Gravity.END
-            ).apply {
-                topMargin = dp(12)
-                rightMargin = dp(12)
-            }
-            setOnClickListener {
-                setupOverlay.visibility = View.VISIBLE
-                visibility = View.GONE
-            }
-        }
-    }
-
-    private fun buildSetupOverlay(): FrameLayout {
+    private fun buildStatusOverlay(): FrameLayout {
         val dp = { v: Int -> TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v.toFloat(), context.resources.displayMetrics).toInt() }
         val overlay = FrameLayout(context).apply {
             layoutParams = FrameLayout.LayoutParams(
@@ -317,6 +290,7 @@ class ModoTelaController(
             )
             setBackgroundColor(Color.parseColor("#0f172a"))
             setPadding(dp(24), dp(24), dp(24), dp(24))
+            visibility = View.GONE
         }
 
         val card = LinearLayout(context).apply {
@@ -330,63 +304,37 @@ class ModoTelaController(
         }
 
         val title = TextView(context).apply {
-            text = "Modo Tela — Segunda Tela"
+            text = "Modo Tela — Spacedesk"
             setTextColor(Color.WHITE)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
             setPadding(0, 0, 0, dp(8))
         }
 
-        val desc = TextView(context).apply {
-            text = "Informe o endereço WebRTC do Deskreen ou do cliente HTML5 do Spacedesk na mesma rede Wi-Fi/USB:"
+        statusText = TextView(context).apply {
+            text = "Conectando ao Spacedesk Driver..."
             setTextColor(Color.parseColor("#cbd5e1"))
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             setPadding(0, 0, 0, dp(14))
         }
 
-        val urlInput = EditText(context).apply {
-            hint = "http://192.168.0.10:3131"
-            setText(prefs.getString(KEY_TELA_URL, ""))
-            setTextColor(Color.WHITE)
-            setHintTextColor(Color.parseColor("#64748b"))
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
-            background = GradientDrawable().apply {
-                setColor(Color.parseColor("#0b1120"))
-                setStroke(dp(1), Color.parseColor("#334155"))
-                cornerRadius = dp(8).toFloat()
-            }
-            setPadding(dp(12), dp(10), dp(12), dp(10))
-        }
-
-        val connectBtn = Button(context).apply {
-            text = "Conectar Segunda Tela"
+        val retryBtn = Button(context).apply {
+            text = "Tentar novamente"
             setTextColor(Color.WHITE)
             background = GradientDrawable().apply {
                 setColor(Color.parseColor("#0284c7"))
                 cornerRadius = dp(8).toFloat()
             }
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply {
-                topMargin = dp(12)
-            }
-            setOnClickListener {
-                val target = urlInput.text.toString().trim()
-                if (target.isNotEmpty()) {
-                    connectToUrl(target)
-                }
-            }
+            setOnClickListener { connectSpacedesk() }
         }
 
         card.addView(title)
-        card.addView(desc)
-        card.addView(urlInput)
-        card.addView(connectBtn)
+        card.addView(statusText)
+        card.addView(retryBtn)
         overlay.addView(card)
         return overlay
     }
 
     companion object {
-        private const val KEY_TELA_URL = "tela_url"
+        private const val SPACEDESP_DEFAULT_URL = "http://127.0.0.1:28252"
     }
 }
