@@ -481,18 +481,8 @@ class MainActivity : Activity(), SensorEventListener {
         }
 
         web = createPanelWebView() ?: run { showWebViewFailure(); return }
-        val rootContainer = FrameLayout(this).apply {
-            layoutParams = ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT
-            )
-            addView(web, FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT
-            ))
-        }
-        setContentView(rootContainer)
-        modoTela = ModoTelaController(this, rootContainer, web)
+        setContentView(web)
+        modoTela = ModoTelaController(this, findViewById<FrameLayout>(android.R.id.content), web)
 
         if (panelPreferences.getBoolean(STORAGE_MOVED, false)) loadPanel() else moveStorage()
         hideSystemUi()
