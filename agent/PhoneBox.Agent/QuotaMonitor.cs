@@ -320,11 +320,13 @@ public sealed partial class QuotaMonitor(ConfigStore config, ILogger<QuotaMonito
                 "ollama" => GrokSelect(_ollama, external.FirstOrDefault(p => p.Id == id), now),
                 "vibe" => GrokSelect(_vibe, external.FirstOrDefault(p => p.Id == id), now),
                 "antigravity" => AntigravitySelect(_antigravity, external.FirstOrDefault(p => p.Id == id), now),
+                "gemini" => GeminiSnapshot(now, external.FirstOrDefault(p => p.Id == id)),
+                "muse" => MuseSnapshot(now),
                 _ => CodexBar.Select(null, external.FirstOrDefault(p => p.Id == id), now),
             })
             .OfType<QuotaProvider>();
         var extra = external
-            .Where(p => p.Id is not ("claude" or "codex" or "antigravity" or "grok" or "ollama" or "vibe"))
+            .Where(p => p.Id is not ("claude" or "codex" or "antigravity" or "grok" or "ollama" or "vibe" or "gemini" or "muse"))
             .Select(p => CodexBar.Select(null, p, now))
             .OfType<QuotaProvider>();
         return core.Concat(_extraClaudeView).Concat(extra).Select(p => Rolled(p, now)).ToList();

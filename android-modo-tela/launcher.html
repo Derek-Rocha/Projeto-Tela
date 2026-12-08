@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <title>Projeto-Tela — Launcher (Modo Painel ⇄ Modo Tela)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #0b1120; color: #f8fafc; font-family: system-ui, sans-serif; }
+    .stage { position: relative; width: 100%; height: 100%; }
+    iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: none; background: #0b1120; }
+    iframe.active { display: block; }
+    /* Botão fixo discreto na borda direita para nunca atrapalhar o centro da tela */
+    #mode-toggle {
+      position: fixed;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 9999;
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      background: rgba(15, 23, 42, 0.82);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-right: 0;
+      border-radius: 10px 0 0 10px;
+      padding: 12px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      touch-action: manipulation;
+    }
+    #tela-setup {
+      position: absolute; inset: 0; display: none; place-items: center; padding: 24px; background: #0f172a;
+    }
+    #tela-setup.active { display: grid; }
+    .card { max-width: 440px; width: 100%; background: #1e293b; border-radius: 14px; padding: 24px; box-shadow: 0 12px 32px rgba(0,0,0,.45); }
+    .card h2 { font-size: 1.2rem; margin-bottom: 8px; }
+    .card p { font-size: 0.9rem; color: #cbd5e1; margin-bottom: 14px; line-height: 1.45; }
+    .card input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #334155; background: #0b1120; color: #fff; margin-bottom: 12px; }
+    .card button { width: 100%; padding: 11px; border: 0; border-radius: 8px; background: #0284c7; color: #fff; font-weight: 600; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <iframe id="frame-painel" class="active" src="http://127.0.0.1:8765/panel/" title="Modo Painel"></iframe>
+    <iframe id="frame-tela" src="about:blank" title="Modo Tela (Segunda Tela)" allow="fullscreen; autoplay"></iframe>
+    <div id="tela-setup">
+      <div class="card">
+        <h2>Modo Tela — Segunda Tela</h2>
+        <p>Informe o endereço WebRTC do <b>Deskreen</b> ou do cliente HTML5 do <b>Spacedesk</b> na mesma rede Wi-Fi/USB:</p>
+        <input id="tela-url" type="url" placeholder="http://192.168.0.10:3131" />
+        <button id="btn-connect">Conectar Segunda Tela</button>
+      </div>
+    </div>
+  </div>
+  <button id="mode-toggle" aria-label="Alternar entre Modo Painel e Modo Tela">TELA</button>
+
+  <script>
+    const framePainel = document.getElementById('frame-painel');
+    const frameTela = document.getElementById('frame-tela');
+    const telaSetup = document.getElementById('tela-setup');
+    const btnToggle = document.getElementById('mode-toggle');
+    const inputUrl = document.getElementById('tela-url');
+    let mode = 'painel';
+
+    const savedUrl = localStorage.getItem('projeto_tela_url') || '';
+    if (savedUrl) inputUrl.value = savedUrl;
+
+    function applyMode() {
+      if (mode === 'painel') {
+        framePainel.classList.add('active');
+        frameTela.classList.remove('active');
+        telaSetup.classList.remove('active');
+        btnToggle.textContent = 'TELA';
+      } else {
+        framePainel.classList.remove('active');
+        if (frameTela.src && frameTela.src !== 'about:blank') {
+          frameTela.classList.add('active');
+          telaSetup.classList.remove('active');
+        } else {
+          telaSetup.classList.add('active');
+        }
+        btnToggle.textContent = 'PAINEL';
+      }
+    }
+
+    btnToggle.addEventListener('click', () => {
+      mode = mode === 'painel' ? 'tela' : 'painel';
+      applyMode();
+    });
+
+    document.getElementById('btn-connect').addEventListener('click', () => {
+      const url = inputUrl.value.trim();
+      if (!url) return;
+      localStorage.setItem('projeto_tela_url', url);
+      frameTela.src = url;
+      telaSetup.classList.remove('active');
+      frameTela.classList.add('active');
+    });
+  </script>
+</body>
+</html>

@@ -2,47 +2,83 @@
 
 <h1 align="center">Projeto-Tela</h1>
 
-<p align="center"><b>Transforme um smartphone Android antigo em um painel de mesa para o seu computador.</b><br>
-Estatísticas do PC, sessões de IA, mídia e controles por toque via USB ou Wi-Fi.<br>
-Windows, Linux e macOS. Sem necessidade de root, conta em nuvem ou serviços externos obrigatórios.</p>
+<p align="center"><b>Um app só, dois modos: Painel de Mesa + Segunda Tela Touch para seu PC.</b><br>
+Estatísticas do PC, cotas diárias/semanais de IA (Claude, Gemini, Antigravity), mídia, Control Deck e segunda tela Windows.<br>
+Windows, Linux e macOS · Android 5.0+ (otimizado para tablet Android 11).</p>
 
 <p align="center">
-  <a href="INSTALL.md"><b>Guia de Instalação (PT-BR)</b></a> ·
+  <a href="INSTALL.md"><b>Instalação</b></a> ·
+  <a href="docs/PAREamento.md"><b>Pareamento</b></a> ·
+  <a href="docs/touchscreen.md"><b>Touchscreen</b></a> ·
+  <a href="docs/arquitetura.md"><b>Arquitetura</b></a> ·
   <a href="CHANGELOG.md"><b>Changelog</b></a> ·
-  <a href="SECURITY.md"><b>Segurança</b></a> ·
   <a href="LICENSE"><b>Licença MIT</b></a>
 </p>
 
 ---
 
-## Sobre o Projeto
+## Dois Modos em Um Só Aplicativo
 
-O **Projeto-Tela** é um fork independente baseado no projeto open-source [PhoneBox](https://github.com/ersinkoc/phonebox) (v0.10.20), preservando integralmente sua lógica e funcionalidades originais, reorganizado e preparado para uso próprio.
+### 1. Modo Painel (Base PhoneBox v0.10.20)
+- **Monitoramento do PC:** Temperatura, CPU, GPU, RAM, discos, rede e ping.
+- **Mídia:** Spotify e YouTube Music via sessão de mídia do sistema (capa, play/pause, pular).
+- **Controles por Toque:** Botões de streamer, OBS, mute de microfone, atalhos, macros e Control Deck.
+- **Editor Visual:** `http://127.0.0.1:8765` com 155 widgets e 31 templates.
 
-Ele combina um **aplicativo Android em tela cheia** com um **agente desktop leve (.NET 10)**. Você monta seu painel em um editor visual no navegador (`http://127.0.0.1:8765`), com **155 widgets**, **31 templates**, múltiplas páginas e pré-visualização em tempo real.
+### 2. Modo Tela (Segunda Tela — `android-modo-tela/`)
+- Transforma o tablet Android em uma **segunda tela do Windows** (espelhar ou estender) com suporte completo a touchscreen.
+- **Spacedesk (Instalador Externo):** Baixado diretamente do site oficial (`spacedesk.net`) pelo instalador [`installer/install.ps1`](installer/install.ps1), mediante confirmação do usuário. **Nenhum código proprietário do Spacedesk é copiado para este repositório.**
+- **Deskreen (Open Source — AGPL-3.0):** Módulo isolado em [`android-modo-tela/`](android-modo-tela/) para transmissão via WebRTC.
+- **Troca Instantânea:** Botão fixo discreto na borda lateral (`PAINEL ⇄ TELA`) para alternar entre os modos sem fechar o app.
 
-## Funcionalidades Principais
+---
 
-| Categoria | O que aparece no painel |
-|---|---|
-| **Monitoramento do PC** | CPU, GPU, RAM, discos, rede, ping, gráficos, detalhes da GPU e controle de processos |
-| **Desenvolvimento com IA** | Cotas e sessões de Claude Code, Codex, OpenCode, Cursor, Grok, Antigravity, Mistral Vibe, Ollama e GitHub CI/PRs |
-| **Controles por Toque** | Atalhos de aplicativos e URLs, combinações de teclas, macros, mixer de áudio por aplicativo, microfone, mídia, OBS e controles do sistema (Control Deck) |
-| **Uso Diário** | Tocando Agora (Now Playing), rádio online, relógios, clima, calendários, menções do Slack, notas, listas, Pomodoro e temporizadores |
-| **Automação** | Webhooks, MQTT, Home Assistant e regras que reagem à atividade no computador |
+## Cotas Diária e Semanal de IA
 
-## Arquitetura
+Em **Settings → General → AI quotas**, o Projeto-Tela vem configurado por padrão para:
+- **Claude** — gasto mensal, diário e semanal, % restante (5h e semanal), reset e burn rate.
+- **Gemini** — provedor nativo lendo uso oficial do Gemini CLI (`~/.gemini/usage.json` / conta Google).
+- **Antigravity** — provedor nativo via CLI `agy` (`%USERPROFILE%\.gemini\bin` e credenciais do Windows).
+- **Muse** — *manual / sem API oficial*: o Muse não disponibiliza endpoint oficial de cota/uso, portanto o cartão fica **desligado por padrão** e exibe `"sem dados"` (nunca inventa números).
 
-- **Agente Desktop (`agent/PhoneBox.Agent`)**: Aplicação ASP.NET Core / .NET 10 (C#) multiplataforma (Windows com WinForms/NAudio na bandeja do sistema; Linux e macOS via camada `Unix/` + Objective-C/Swift no macOS). Serve o editor visual em `127.0.0.1:8765` e se comunica com o celular via túnel USB (ADB) ou Wi-Fi/Tailscale com TLS autenticado.
-- **Aplicativo Android (`android/app`)**: Aplicativo nativo em Kotlin (Android 5.0+ / API 21+) que hospeda o painel web (`assets/www`) em uma `WebView` otimizada em tela cheia, com suporte opcional a *Phone Bridge* (área de transferência e notificações).
-- **Companheiro iOS Experimental (`ios/PhoneBox`)**: Projeto SwiftUI opcional (compilado a partir do código-fonte via Xcode).
+Outros provedores (`codex`, `grok`, `vibe`, `ollama`) permanecem intactos no código e desmarcados por padrão.
 
-## Instalação Rápida
+---
 
-Consulte o guia completo em português no arquivo [INSTALL.md](INSTALL.md).
+## Instalação Rápida (Windows)
+
+Execute no PowerShell (sem administrador):
+
+```powershell
+# Simulação segura (DryRun)
+.\installer\install.ps1 -DryRun
+
+# Instalação interativa (Agente Projeto-Tela + Spacedesk oficial opcional)
+.\installer\install.ps1
+```
+
+Ou diretamente pelo instalador do agente:
+```powershell
+irm https://raw.githubusercontent.com/Derek-Rocha/Projeto-Tela/main/setup.ps1 | iex
+```
+
+Para Linux/macOS:
+```sh
+curl -fsSL https://raw.githubusercontent.com/Derek-Rocha/Projeto-Tela/main/setup.sh | bash
+```
+
+Consulte também:
+- [Guia de Instalação completo (`INSTALL.md`)](INSTALL.md)
+- [Guia de Pareamento USB e Wi-Fi (`docs/PAREamento.md`)](docs/PAREamento.md)
+- [Mapa de Gestos Touchscreen (`docs/touchscreen.md`)](docs/touchscreen.md)
+- [Arquitetura do Sistema (`docs/arquitetura.md`)](docs/arquitetura.md)
+
+---
+
+## Segurança e Privacidade
+- A porta local `127.0.0.1:8765` nunca é exposta na rede; possui login administrativo opcional (BCrypt), proteção contra força bruta, timeout de sessão, auditoria completa (JSON/CSV), backup criptografado (AES-256-GCM) e verificação de integridade SHA-256.
+- Wi-Fi do Modo Painel exige pareamento via QR Code com TLS autenticado.
 
 ## Créditos e Licença
-
-Este projeto é distribuído sob a **Licença MIT** original. Consulte o arquivo [LICENSE](LICENSE) para mais detalhes.
-
-Baseado no trabalho original de **Ersin KOÇ** ([ersinkoc/phonebox](https://github.com/ersinkoc/phonebox)).
+Baseado no projeto open-source [PhoneBox](https://github.com/ersinkoc/phonebox) de **Ersin KOÇ** (**Licença MIT**, preservada em [`LICENSE`](LICENSE)).
+O módulo isolado [`android-modo-tela/`](android-modo-tela/) mantém licença **AGPL-3.0** para compatibilidade com Deskreen.

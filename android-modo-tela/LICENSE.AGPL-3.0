@@ -1,0 +1,13 @@
+GNU AFFERO GENERAL PUBLIC LICENSE
+Version 3, 19 November 2007
+
+Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/>
+
+Este diretório (android-modo-tela/) contém o módulo isolado de integração do Modo Tela
+via WebRTC compatível com Deskreen (https://github.com/pavlobu/deskreen), distribuído
+sob a licença GNU Affero General Public License v3.0 (AGPL-3.0).
+
+O restante do repositório Projeto-Tela (agente desktop e aplicativo Android Modo Painel)
+permanece sob a Licença MIT original (ver arquivo LICENSE na raiz).
+
+Texto completo da licença AGPL-3.0: https://www.gnu.org/licenses/agpl-3.0.txt

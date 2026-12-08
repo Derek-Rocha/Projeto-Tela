@@ -247,6 +247,16 @@ public sealed class AgentConfig
     /// </summary>
     public bool ShowVibeQuota() => ShowProviderQuota("vibe");
 
+    /// <summary>
+    /// True when an enabled page shows Gemini CLI / Google account quotas.
+    /// </summary>
+    public bool ShowGeminiQuota() => ShowProviderQuota("gemini");
+
+    /// <summary>
+    /// True when an enabled page shows Muse (manual / sem API oficial, off by default).
+    /// </summary>
+    public bool ShowMuseQuota() => ShowProviderQuota("muse");
+
     private bool ShowProviderQuota(string id) => Widgets(enabledPagesOnly: true)
         .Any(w => w.Type switch
         {
@@ -2005,8 +2015,9 @@ internal sealed class AlwaysCountdownSecJsonConverter : JsonConverter<int>
 
 public sealed class CodexBarConfig
 {
-    // Ollama is left out: it needs an API key and asks an online service, so it is ticked by hand.
-    public string[] Providers { get; set; } = ["claude", "codex", "antigravity", "grok", "vibe"];
+    // Projeto-Tela default: Claude, Gemini e Antigravity ativos por padrão.
+    // Outros provedores (codex, grok, vibe, ollama, muse) permanecem disponíveis e desmarcados por padrão.
+    public string[] Providers { get; set; } = ["claude", "gemini", "antigravity"];
     public bool Rotate { get; set; } = true;
     public int PageSize { get; set; } = 2;
     public int RotateInterval { get; set; } = 8;
