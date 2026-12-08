@@ -126,6 +126,22 @@ if (OperatingSystem.IsMacOS())
 // Linux: the session's display variables, for an agent the user manager started before the desktop session was up
 if (OperatingSystem.IsLinux()) builder.Services.AddHostedService<SessionEnvironment>();
 #endif
+builder.Services.AddSingleton(_ => new PhoneBox.Agent.Security.SecretVault(configDir));
+builder.Services.AddSingleton(_ => new PhoneBox.Agent.Security.AuditLogger(configDir));
+builder.Services.AddSingleton<PhoneBox.Agent.Security.BruteForceProtector>();
+builder.Services.AddSingleton(sp => new PhoneBox.Agent.Security.AdminAuthService(
+    configDir,
+    sp.GetRequiredService<PhoneBox.Agent.Security.BruteForceProtector>(),
+    sp.GetRequiredService<PhoneBox.Agent.Security.AuditLogger>()));
+builder.Services.AddSingleton(sp => new PhoneBox.Agent.Security.IntegrityChecker(
+    configDir,
+    [
+        Path.Combine(configDir, "config.json"),
+        Path.Combine(configDir, "security.json"),
+        sp.GetRequiredService<PhoneBox.Agent.Security.SecretVault>().KeyPath,
+        Environment.ProcessPath ?? ""
+    ],
+    sp.GetRequiredService<PhoneBox.Agent.Security.AuditLogger>()));
 builder.Services.AddSingleton<CommandRunner>();
 builder.Services.AddSingleton<ApprovalStore>();
 builder.Services.AddSingleton<CopilotApprovals>();
@@ -223,6 +239,10 @@ Shortcuts.OnLocked = cfgNow =>
         _ = Task.Run(() => adbReverse.SleepPhonesAsync());
     }
 };
+
+app.Services.GetRequiredService<PhoneBox.Agent.Security.IntegrityChecker>().Verify("startup");
+PhoneBox.Agent.Security.SecurityEndpoints.UseProjetoTelaSecurity(app);
+PhoneBox.Agent.Security.SecurityEndpoints.MapProjetoTelaSecurityEndpoints(app, configDir);
 
 ControlDeck.MapState(app);
 ControlDeck.MapLevels(app);

@@ -11,7 +11,7 @@ public sealed record CommandResult(string Output, long At, bool Ok, bool Running
 /// asks for a widget by page and widget id and gets the cached output. A command runs at most once per its
 /// interval, and only while a phone is actually looking at it.
 /// </summary>
-public sealed class CommandRunner(ConfigStore cfg, ILogger<CommandRunner> log)
+public sealed class CommandRunner(ConfigStore cfg, ILogger<CommandRunner> log, PhoneBox.Agent.Security.AuditLogger? audit = null)
 {
     private const int MaxOutput = 4000;
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(20);
@@ -46,6 +46,8 @@ public sealed class CommandRunner(ConfigStore cfg, ILogger<CommandRunner> log)
                     // while this run waited to be scheduled. Checked once more for its result (below).
                     if (!StillCurrent(pageId, widgetId, command)) return;
                     var res = await RunAsync(command);
+                    var preview = command.Length > 80 ? command[..80] + "..." : command;
+                    audit?.LogCommandExecution($"{pageId}/{widgetId}", preview, res.Ok, res.DurationMs);
                     if (StillCurrent(pageId, widgetId, command))
                         _results[key] = res;
                 }
