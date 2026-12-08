@@ -195,7 +195,7 @@ public sealed class GrokQuotaTests : IDisposable
 
         var fresh = Path.Combine(_root, "fresh.json");
         File.WriteAllText(fresh, "{}");
-        Assert.Contains("grok", new ConfigStore(fresh).Get().CodexBar.Providers);
+        Assert.DoesNotContain("grok", new ConfigStore(fresh).Get().CodexBar.Providers);
     }
 
     [Fact]

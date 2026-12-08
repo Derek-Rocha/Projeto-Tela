@@ -2,7 +2,7 @@
 
 Todas as alterações notáveis deste projeto serão documentadas neste arquivo.
 
-## [1.0.0] - 2026-12-08
+## 0.10.20 — 2026-12-08
 
 ### Inicial
 - Fork independente criado a partir do projeto upstream `ersinkoc/phonebox` (versão base `0.10.20`).

@@ -374,13 +374,13 @@ public sealed class VibeQuotaTests : IDisposable
 
         http.Reply = _ => Json(BudgetJson);
         await agent.VibeTickAsync(Now, default);
-        // With empty config, default pages are added including "ai" which has a quotas widget
-        // and CodexBar.Providers includes "vibe" by default, so Vibe IS shown
-        Assert.Equal(2, http.Urls.Count); // Both subscription and budget endpoints
+        // With empty config, default pages are added including "ai" which has a quotas widget,
+        // but CodexBar.Providers no longer includes "vibe" by default (opt-in)
+        Assert.Empty(http.Urls);
 
-        // With a fresh config, Vibe should be in the default providers
+        // With a fresh config, Vibe should not be in the default providers
         var fresh = new ConfigStore(path);
-        Assert.Contains("vibe", fresh.Get().CodexBar.Providers);
+        Assert.DoesNotContain("vibe", fresh.Get().CodexBar.Providers);
     }
 
     // Tests for injectable credential resolution (C2 + S2)
