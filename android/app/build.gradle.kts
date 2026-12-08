@@ -72,5 +72,5 @@ dependencies {
     // android.jar's org.json is a stub on the JVM; the real one lets the unit tests build and read JSON
     testImplementation("org.json:json:20240303")
     // Runs MainActivity on the JVM for the WebView renderer-loss regression test (#1335)
-    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("org.robolectric:robolectric:4.18.1")
 }
