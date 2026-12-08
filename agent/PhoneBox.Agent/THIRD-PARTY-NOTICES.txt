@@ -1,0 +1,10 @@
+Projeto-Tela — Third-Party Notices
+===================================
+
+This software is a fork of PhoneBox (https://github.com/ersinkoc/phonebox),
+copyright (c) Ersin KOÇ, licensed under the MIT License.
+
+Additional third-party components and licenses:
+- .NET Runtime & ASP.NET Core (Microsoft Corporation) — MIT License
+- Deskreen (isolated module in android-modo-tela/) — AGPL-3.0 License
+- Spacedesk (optional external installer downloaded from spacedesk.net) — Proprietary
