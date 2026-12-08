@@ -52,7 +52,7 @@
     <!-- the MQTT client (Settings › General › MQTT); exact version, the broker package is test-only -->
     <PackageReference Include="MQTTnet" Version="[5.2.0.1603]" />
     <!-- BCrypt password hashing for optional admin login -->
-    <PackageReference Include="BCrypt.Net-Next" Version="4.0.3" />
+    <PackageReference Include="BCrypt.Net-Next" Version="4.2.0" />
   </ItemGroup>
 
   <ItemGroup>
