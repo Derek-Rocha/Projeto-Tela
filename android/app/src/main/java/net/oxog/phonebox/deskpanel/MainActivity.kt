@@ -70,7 +70,6 @@ import java.util.Locale
 class MainActivity : Activity(), SensorEventListener {
 
     private lateinit var web: WebView
-    private var modoTela: ModoTelaController? = null
     /** False when Android could not start its WebView (#385): the activity then only shows why. */
     private val hasWeb get() = ::web.isInitialized
     private val panelLanguageTag = Regex("auto|[a-z]{2}(-[A-Za-z]{2,4})?")
@@ -482,7 +481,6 @@ class MainActivity : Activity(), SensorEventListener {
 
         web = createPanelWebView() ?: run { showWebViewFailure(); return }
         setContentView(web)
-        modoTela = ModoTelaController(this, findViewById<FrameLayout>(android.R.id.content), web)
 
         if (panelPreferences.getBoolean(STORAGE_MOVED, false)) loadPanel() else moveStorage()
         hideSystemUi()
