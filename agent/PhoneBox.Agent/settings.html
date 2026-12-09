@@ -1230,11 +1230,11 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
           <div class="opts">
             <label class="check"><input type="checkbox" id="cb_claude"> Claude</label>
             <label class="check"><input type="checkbox" id="cb_codex"> Codex</label>
-            <label class="check"><input type="checkbox" id="cb_antigravity"> Antigravity</label>
+            <label class="check"><input type="checkbox" id="cb_antigravity" checked> Antigravity</label>
             <label class="check"><input type="checkbox" id="cb_gemini" checked> Gemini</label>
             <label class="check"><input type="checkbox" id="cb_grok"> Grok</label>
             <label class="check"><input type="checkbox" id="cb_ollama"> Ollama</label>
-            <label class="check"><input type="checkbox" id="cb_vibe" checked> Mistral Vibe</label>
+            <label class="check"><input type="checkbox" id="cb_vibe"> Mistral Vibe</label>
             <label class="check"><input type="checkbox" id="cb_opencode"> OpenCode</label>
           </div>
           <span class="hint" data-i18n="s.quotas.sharedHint">Clock, AI quotas and CodexBar widgets follow this list unless a widget has its own Providers list. The Quota ring picker offers only these (plus Cursor), and a ring keeps the provider it already shows.</span>
@@ -1819,8 +1819,8 @@ function deckCols() {
 const FOLLOWS_SHARED = new Set(['clock', 'quotas', 'codexbar']);
 // The providers ticked when nothing is saved yet. Ollama and OpenCode are known but not among them: Ollama needs an API key,
 // and OpenCode needs an active session, so they are off until someone ticks them (Config.cs keeps the same default).
-const DEFAULT_PROVIDERS = ['claude', 'codex', 'antigravity', 'gemini', 'grok', 'vibe'];
-const ALL_PROVIDERS = [...DEFAULT_PROVIDERS, 'ollama', 'opencode'];
+const DEFAULT_PROVIDERS = ['gemini', 'antigravity'];
+const ALL_PROVIDERS = ['claude', 'codex', 'antigravity', 'gemini', 'grok', 'vibe', 'ollama', 'opencode'];
 const sharedProviders = () => Array.isArray(cfg.codexBar?.providers) ? cfg.codexBar.providers : DEFAULT_PROVIDERS;
 const followsShared = (w) => FOLLOWS_SHARED.has(w.type) && !Array.isArray(w.options?.providers);
 function optVal(w, o) {
